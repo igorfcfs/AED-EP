@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.5cm,headheight=42pt,footskip=28pt]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+
+\definecolor{eachblue}{HTML}{009DB5}
+\definecolor{eachcyan}{HTML}{20B9D0}
+\definecolor{eachorange}{HTML}{F5A000}
+\definecolor{codebg}{HTML}{F3F8FA}
+\definecolor{codeframe}{HTML}{B9DDE4}
+\definecolor{darkgray}{HTML}{30343B}
+
+\hypersetup{hidelinks,pdftitle={Indexador e Buscador de Palavras},pdfauthor={Ezequiel Melo Nogueira; Igor Fernando Casita Ferreira da Silva; Matheus Resende Rodriguez}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{\dimexpr-0.5\height+0.5ex+1mm\relax}{\includegraphics[height=0.75cm]{logo_each.png}}\hspace{0.35cm}\textcolor{darkgray}{\small ACH2023 -- Algoritmos e Estruturas de Dados I}}
+\fancyhead[R]{\small\textcolor{darkgray}{EP -- 2º semestre de 2026}}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{eachblue}\leaders\hrule height \headrulewidth\hfill}}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.7em}{}[\vspace{0.2em}\titlerule]
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection}{0.7em}{}
+\setlist[itemize]{topsep=3pt,itemsep=2pt}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt}
+
+\lstdefinestyle{cstyle}{
+  language=C,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{eachblue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{eachorange!80!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  columns=fullflexible,
+  xleftmargin=1.4em,
+  framexleftmargin=1.1em
+}
+\lstset{style=cstyle}
+
+\newcommand{\Ocomplex}[1]{\mathcal{O}\!\left(#1\right)}
+\newcommand{\HashMap}{\texttt{HashMap}}
+\newcommand{\ABB}{\texttt{ABB}}
+
+% Link do repositório exibido na capa: troque pelo endereço definitivo.
+\newcommand{\repositorio}{https://github.com/igorfcfs/AED-EP}
+
+\begin{document}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{center}
+    \vspace*{0.4cm}
+    \includegraphics[width=0.18\textwidth]{logo_each.png}\\[0.35cm]
+    {\Large\bfseries UNIVERSIDADE DE SÃO PAULO}\\[0.12cm]
+    {\large ESCOLA DE ARTES, CIÊNCIAS E HUMANIDADES}\\[0.12cm]
+    {\normalsize Bacharelado em Sistemas de Informação}\\[1.8cm]
+    {\large Ezequiel Melo Nogueira -- Número USP: 17829725}\\[0.15cm]
+    {\large Igor Fernando Casita Ferreira da Silva -- Número USP: 18245598}\\[0.15cm]
+    {\large Matheus Resende Rodriguez -- Número USP: 17967491}\\[2.4cm]
+
+    {\Huge\bfseries Indexador e Buscador de Palavras}\\[0.35cm]
+    {\color{eachblue}\rule{0.34\textwidth}{1.2pt}}{\color{eachorange}\rule{0.18\textwidth}{1.2pt}}\\[0.45cm]
+    {\Large Implementações com HashMap e Árvore Binária de Busca}\\[0.6cm]
+    {\normalsize Repositório: \url{\repositorio}}\\[0.9cm]
+    {\normalsize Exercício Programa -- ACH2023: Algoritmos e Estruturas de Dados I}\\[1.6cm]
+
+    \vspace{5cm}
+    {\large São Paulo}\\
+    {\large Dezembro de 2026}
+  \end{center}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Contexto, objetivo e requisitos}
+
+\subsection{Contexto}
+O Exercício Programa propõe a construção de um indexador e buscador de palavras para arquivos de texto. O código-fonte deste trabalho está disponível publicamente no repositório \url{\repositorio}. O programa lê o arquivo uma única vez, mantém as linhas originais em memória e constrói um índice que permite localizar uma palavra sem percorrer novamente todo o texto a cada consulta. O usuário pode realizar várias buscas e encerrar a execução com o comando \texttt{fim}.
+
+O enunciado solicita duas organizações possíveis para o índice: uma baseada em lista e outra baseada em árvore binária de busca. Na implementação apresentada, a opção textual \texttt{lista} utiliza uma tabela de dispersão (HashMap) com encadeamento separado para tratar colisões, enquanto a opção \texttt{arvore} utiliza uma ABB não balanceada. Neste relatório, considera-se que a utilização da HashMap na opção \texttt{lista} foi autorizada pelo docente, conforme informado pelos autores. Essa ressalva é relevante porque o enunciado, isoladamente, descreve a primeira opção como uma estrutura baseada em lista.
+
+\subsection{Objetivos do programa}
+As duas implementações procuram cumprir os seguintes objetivos do enunciado:
+\begin{itemize}
+  \item receber o nome do arquivo e o tipo de índice por argumentos de linha de comando;
+  \item armazenar as linhas originais para recuperá-las durante as buscas;
+  \item indexar palavras inteiras, ignorando diferenças entre maiúsculas e minúsculas;
+  \item tratar sinais de pontuação como separadores e dividir palavras compostas por hífen;
+  \item informar palavras únicas, comparações realizadas na construção e comparações realizadas em cada busca;
+  \item exibir as linhas em que a palavra aparece e permitir consultas sucessivas até \texttt{fim}.
+\end{itemize}
+
+\subsection{Organização dos arquivos}
+A organização esperada para compilar a versão entregue é:
+\begin{lstlisting}
+EP/
+ |-- ep.h       // estruturas, constantes e prototipos
+ |-- arvore.c   // ABB e operacoes sobre a arvore
+ |-- hashmap.c  // tabela de dispersao e operacoes
+ |-- teste.c    // funcao main e leitura do arquivo
+ |-- README.txt // instrucoes de compilacao e execucao
+ '-- relatorio_indexador.tex / relatorio_indexador.pdf
+\end{lstlisting}
+Os arquivos-fonte incluem \texttt{ep.h}; portanto, o cabeçalho deve ter exatamente esse nome no diretório de compilação. Nos arquivos enviados para esta análise, o cabeçalho apareceu com sufixo no nome do upload (\texttt{ep(2).h}); ao preparar o pacote final, deve-se renomeá-lo para \texttt{ep.h}, sem manter versões antigas conflitantes.
+
+\section{Representação dos dados e funcionamento geral}
+
+\subsection{Texto original}
+O programa mantém um vetor \texttt{linhas}, no qual cada posição contém uma cópia da linha correspondente do arquivo. O contador de linhas é incrementado após a leitura de cada linha, inclusive quando ela está vazia. Assim, a estrutura do índice armazena números de linha, e a busca utiliza esses números para recuperar e imprimir o texto original.
+
+\subsection{Informações armazenadas por palavra}
+Cada entrada do índice contém a palavra normalizada, um vetor dinâmico de números de linha, a frequência total e informações de capacidade:
+\begin{itemize}
+  \item \texttt{palavra}: cópia da palavra em minúsculas;
+  \item \texttt{qtdVezesApareceu}: número total de ocorrências da palavra no arquivo, incluindo repetições na mesma linha;
+  \item \texttt{linha}: vetor com os números das linhas distintas em que a palavra aparece;
+  \item \texttt{linhasIndice}: quantidade de posições efetivamente utilizadas no vetor de linhas;
+  \item \texttt{limiteDeLinhas}: capacidade atualmente alocada para esse vetor.
+\end{itemize}
+A distinção entre frequência e linhas distintas evita imprimir repetidamente a mesma linha quando a palavra ocorre mais de uma vez nela. Por exemplo, para o texto \texttt{casa casa casa} na primeira linha e \texttt{casa carro} na segunda, a entrada de \texttt{casa} registra frequência 4 e linhas distintas \{1,2\}.
+
+\subsection{Tokenização e normalização}
+A leitura utiliza \texttt{fgets} e separa tokens com \texttt{strtok}, usando a macro \texttt{DELIM} definida em \texttt{ep.h}. A palavra é copiada para uma área de memória própria e convertida para minúsculas antes de ser armazenada, calculada no hash ou comparada na ABB. Isso permite que, por exemplo, \texttt{Casa}, \texttt{CASA} e \texttt{casa} sejam tratadas como a mesma chave.
+
+A implementação atual usa \texttt{tolower} byte a byte. Essa solução atende ao caso ASCII usual, mas não implementa conversão Unicode completa para letras acentuadas codificadas em UTF-8. Além disso, a macro de delimitadores cobre sinais ASCII; pontuação Unicode, como travessões tipográficos e aspas curvas, pode exigir tratamento adicional se aparecer nos arquivos de teste.
+
+\section{Implementação da HashMap}
+
+\subsection{Estrutura escolhida e motivação}
+A opção \texttt{lista} foi implementada como uma tabela de dispersão com encadeamento separado. A tabela é um vetor de ponteiros para nós. Cada posição representa um bucket; quando palavras diferentes produzem o mesmo índice, os nós correspondentes são encadeados por meio do campo \texttt{prox}.
+
+A função de dispersão utilizada é a variante djb2. A motivação para essa estrutura é reduzir o número médio de comparações entre palavras durante inserções e buscas, distribuindo as chaves entre os buckets. Diferentemente de uma lista linear, a HashMap não precisa percorrer todas as palavras únicas em condições de dispersão favoráveis.
+
+\subsection{Funções da implementação}
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[\texttt{createHashmap(size)}] Aloca a estrutura da tabela e um vetor de \texttt{size} ponteiros para nós, inicializados com zero por \texttt{calloc}. Inicializa também o contador de palavras únicas.
+  \item[\texttt{hash\_djb2(str)}] Calcula um valor de hash acumulando os caracteres da string. O valor é reduzido ao intervalo de buckets pelo operador módulo.
+  \item[\texttt{addWord(hashmap, palavra, linha, numComp)}] Copia e normaliza a palavra, calcula seu bucket e percorre a cadeia daquele bucket. A cada comparação com uma palavra armazenada, incrementa \texttt{numComp}. Se a palavra já existe, incrementa sua frequência e, quando necessário, registra a nova linha distinta. Caso não exista, cria um nó e o insere no início da cadeia. Retorna 1 para uma palavra nova e 0 para uma palavra já indexada.
+  \item[\texttt{getWordAux(hashmap, palavra, numComp)}] Normaliza a consulta, calcula o bucket e percorre a cadeia procurando uma chave igual. Conta as comparações entre strings e retorna o nó encontrado ou \texttt{NULL}.
+  \item[\texttt{getWord(hashmap, palavra, linhas)}] Chama a busca auxiliar, informa quando a palavra não existe ou imprime sua frequência, as linhas originais correspondentes e o número de comparações.
+\end{description}
+
+\subsection{Custo da HashMap}
+Sejam $U$ o número de palavras únicas, $W$ o número total de tokens lidos e $M$ a quantidade de buckets. O valor de $M$ é configurável por meio da constante simbólica \texttt{TAMANHO}, definida no arquivo \texttt{ep.h}. Portanto, seu valor é arbitrário e deve ser escolhido antes da compilação e da execução do programa. Embora outros valores possam ser definidos, os testes realizados para este trabalho utilizaram exclusivamente $M=10000$. O fator de carga é
+\[
+  \alpha = \frac{U}{M}.
+\]
+Sob uma distribuição aproximadamente uniforme dos hashes, o comprimento médio das cadeias cresce com $\alpha$. Assim, a busca e a inserção têm custo esperado $\Ocomplex{1+\alpha}$ em comparações de palavras. No pior caso, todas as palavras podem cair no mesmo bucket, levando a $\Ocomplex{U}$ comparações por operação.
+
+A construção do índice realiza uma inserção para cada token. Portanto, sob a hipótese de dispersão uniforme, seu custo esperado é $\Ocomplex{W(1+U/M)}$; no pior caso, $\Ocomplex{WU}$. Para uma execução, $M$ permanece fixo: se $U$ cresce muito em relação ao valor escolhido para $M$, o fator de carga também cresce. A complexidade esperada $\Ocomplex{1}$ frequentemente atribuída a tabelas hash pressupõe controle do fator de carga, por exemplo redimensionamento da tabela.
+
+O espaço ocupado pelo índice é $\Ocomplex{M+U+R}$, em que $R$ é o número de pares distintos (palavra, linha) armazenados. O termo $M$ corresponde ao vetor de buckets; $U$, aos nós e strings; e $R$, aos números de linha. O texto original armazenado no vetor de linhas acrescenta espaço proporcional ao tamanho do arquivo.
+
+\section{Implementação da árvore binária de busca}
+
+\subsection{Estrutura escolhida e motivação}
+A opção \texttt{arvore} utiliza uma árvore binária de busca não balanceada. Cada nó contém uma palavra e ponteiros para as subárvores esquerda e direita. Para inserir uma palavra, compara-se a chave com a palavra do nó atual: chaves menores seguem para a esquerda e chaves maiores seguem para a direita. Uma chave igual atualiza as informações de frequência e de linhas, sem criar outro nó.
+
+A ABB foi escolhida por manter as chaves ordenadas implicitamente e permitir buscas guiadas pelas comparações. Quando a árvore tem altura pequena, uma busca visita apenas os nós de um caminho da raiz até a chave ou até uma posição nula. Entretanto, como não há balanceamento automático, a ordem de inserção pode produzir uma árvore muito inclinada.
+
+\subsection{Funções da implementação}
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[\texttt{createArvoreB()}] Aloca e inicializa a estrutura da árvore, deixando a raiz nula e o contador de palavras únicas zerado.
+  \item[\texttt{alturaAux(raiz)}] Calcula recursivamente a altura em quantidade de nós: retorna zero para ponteiro nulo e, para um nó existente, retorna um mais o maior valor entre as alturas das subárvores.
+  \item[\texttt{tamanhoArvore(arvore)}] Converte a altura em nós para altura em arestas subtraindo um. Na versão enviada, isso faz uma árvore vazia retornar -1; se a convenção desejada for altura zero para árvore vazia, deve-se tratar esse caso explicitamente.
+  \item[\texttt{addWordB(arvore, palavra, linha, numComp)}] Copia e normaliza a palavra, percorre a ABB iterativamente e conta cada comparação com uma chave armazenada. Se encontra uma chave igual, atualiza a frequência e acrescenta a linha apenas quando ela difere da última linha registrada. Se a chave não existe, cria um novo nó na posição nula apropriada. Retorna 1 para chave nova e 0 para chave existente.
+  \item[\texttt{getWordAuxB(arvore, palavra, numComp)}] Normaliza a consulta e percorre a árvore usando o resultado de \texttt{strcmp} para escolher a subárvore. Conta cada comparação e retorna o nó ou \texttt{NULL}.
+  \item[\texttt{getWordB(arvore, palavra, linhas)}] Apresenta o resultado da busca, recupera as linhas originais e informa o número de comparações realizadas.
+\end{description}
+
+\subsection{Custo da ABB}
+Seja $h$ a altura da árvore em arestas. Uma busca ou inserção percorre no máximo um caminho da raiz até um nó ou uma posição nula, portanto seu custo é $\Ocomplex{h}$. Se as inserções produzirem uma árvore aproximadamente balanceada, $h=\Ocomplex{\log U}$ e a busca/inserção tem custo $\Ocomplex{\log U}$. No pior caso, por exemplo quando as palavras são inseridas em ordem crescente ou decrescente segundo \texttt{strcmp}, a árvore se torna uma cadeia, $h=\Ocomplex{U}$.
+
+Como cada token é inserido ou usado para atualizar uma chave, a construção custa $\Ocomplex{W\log U}$ em um cenário de altura logarítmica e $\Ocomplex{WU}$ no pior caso. O espaço do índice é $\Ocomplex{U+R}$: um nó por palavra única, dois ponteiros por nó e os vetores de linhas distintas. A função recursiva de altura usa pilha de chamadas proporcional à altura, isto é, $\Ocomplex{h}$ de espaço auxiliar.
+
+\section{Comparação teórica de tempo e espaço}
+
+\subsection{Resumo das complexidades}
+A tabela apresenta as ordens de crescimento para as operações centrais. As expressões esperadas da HashMap pressupõem dispersão aproximadamente uniforme; as da ABB com logaritmo pressupõem que a ordem de inserção não produza uma árvore degenerada.
+
+\begin{table}[H]
+\centering
+\caption{Comparação teórica das duas estruturas.}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.3cm}XX}
+\toprule
+\textbf{Operação / recurso} & \textbf{HashMap com encadeamento} & \textbf{ABB não balanceada}\\
+\midrule
+Busca esperada & $\Ocomplex{1+U/M}$ & $\Ocomplex{\log U}$ sob altura logarítmica\\
+Busca no pior caso & $\Ocomplex{U}$ & $\Ocomplex{U}$\\
+Inserção esperada & $\Ocomplex{1+U/M}$ por token & $\Ocomplex{\log U}$ por token, sob altura logarítmica\\
+Construção esperada & $\Ocomplex{W(1+U/M)}$ & $\Ocomplex{W\log U}$\\
+Construção no pior caso & $\Ocomplex{WU}$ & $\Ocomplex{WU}$\\
+Espaço do índice & $\Ocomplex{M+U+R}$ & $\Ocomplex{U+R}$\\
+Estrutura auxiliar de busca & $\Ocomplex{1}$ além do nó consultado & $\Ocomplex{1}$ iterativamente\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Gráfico de crescimento para buscas}
+A Figura~\ref{fig:busca} é uma ilustração teórica, não uma medição do programa. Para a curva da HashMap foi usada a aproximação simplificada $1+U/M$ com $M=10000$, valor utilizado nos únicos testes realizados. Em outras configurações, a curva deve ser recalculada com o valor de \texttt{TAMANHO} escolhido antes da compilação. Para a ABB foi usada $\log_2(U+1)$ como referência de altura em um cenário de inserção favorável. A curva linear representa o pior caso de ambas as estruturas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{grafico_busca_teorico.png}
+\caption{Crescimento teórico ilustrativo do número de comparações em uma busca. Não são dados experimentais.}
+\label{fig:busca}
+\end{figure}
+
+\subsection{Gráfico de construção do índice}
+Para facilitar a visualização, o gráfico da Figura~\ref{fig:construcao} considera $W=U$, isto é, uma palavra única por token. Em um arquivo real, $W$ pode ser muito maior que $U$ por causa das repetições. As curvas representam os modelos esperados descritos anteriormente e o pior caso quadrático em $U$ nessa simplificação.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{grafico_construcao_teorico.png}
+\caption{Crescimento teórico ilustrativo das comparações durante a construção. Não são dados experimentais.}
+\label{fig:construcao}
+\end{figure}
+
+\subsection{Gráfico de espaço}
+A Figura~\ref{fig:espaco} compara unidades estruturais, não bytes medidos. Foram representados $U+M$ para a HashMap (nós mais buckets) e $U$ para a ABB (nós). Em ambas as estruturas ainda é necessário somar o espaço $\Ocomplex{R}$ dos números de linha e o espaço do texto original. A HashMap possui o custo adicional do vetor de buckets, enquanto a ABB armazena dois ponteiros de filhos por nó.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{grafico_espaco_teorico.png}
+\caption{Comparação ilustrativa do espaço estrutural. As unidades não representam bytes nem medições de memória.}
+\label{fig:espaco}
+\end{figure}
+
+\subsection{Interpretação}
+A HashMap tende a realizar poucas comparações quando os hashes distribuem bem as palavras e o fator de carga permanece baixo. Sua principal fragilidade nesta versão é o número fixo de 10.000 buckets: não há redimensionamento automático, de modo que cadeias maiores podem elevar o custo conforme o índice cresce. A ABB não exige tabela de buckets e mantém uma regra de ordenação simples, mas sua altura depende diretamente da ordem em que as palavras aparecem no arquivo. Por isso, a ABB pode apresentar desempenho logarítmico ou linear.
+
+\section{Pontos positivos e limitações}
+
+\subsection{HashMap}
+\textbf{Pontos positivos:}
+\begin{itemize}
+  \item custo esperado baixo para inserções e buscas quando a função de hash distribui bem as chaves;
+  \item implementação direta com encadeamento separado;
+  \item colisões não causam perda de entradas, pois são tratadas por listas ligadas;
+  \item não depende da ordem lexicográfica das palavras para manter a estrutura eficiente.
+\end{itemize}
+\textbf{Pontos negativos e limitações:}
+\begin{itemize}
+  \item o tamanho da tabela é definido previamente pela constante \texttt{TAMANHO}; não há redimensionamento automático (rehashing) durante a execução;
+  \item o pior caso de colisões transforma a busca em uma varredura linear da cadeia;
+  \item embora \texttt{createHashmap} receba um parâmetro \texttt{size}, o cálculo do bucket utiliza a constante \texttt{TAMANHO}; por isso, os dois valores devem permanecer consistentes;
+  \item a tabela consome espaço para todos os buckets, mesmo que poucos sejam utilizados.
+\end{itemize}
+
+\subsection{Árvore binária de busca}
+\textbf{Pontos positivos:}
+\begin{itemize}
+  \item busca guiada por comparações lexicográficas, sem percorrer todas as palavras em condições favoráveis;
+  \item não necessita de um vetor de buckets de tamanho fixo;
+  \item a estrutura mantém uma relação de ordem entre as palavras, que pode ser aproveitada em percursos ordenados;
+  \item a inserção iterativa evita recursão na operação de inserção e de busca.
+\end{itemize}
+\textbf{Pontos negativos e limitações:}
+\begin{itemize}
+  \item não é auto-balanceada; arquivos com palavras em ordem lexicográfica podem gerar uma árvore degenerada;
+  \item no pior caso, busca e inserção custam $\Ocomplex{U}$;
+  \item cada nó armazena dois ponteiros de ligação, além dos demais campos;
+  \item o cálculo recursivo da altura pode consumir pilha proporcional à altura da árvore.
+\end{itemize}
+
+\subsection{Limitações comuns observadas no código}
+As duas implementações compartilham algumas limitações que devem ser consideradas na avaliação:
+\begin{itemize}
+  \item o vetor de linhas tem capacidade fixa de 10.000 posições e o buffer de leitura também possui tamanho fixo; arquivos maiores ou linhas muito longas podem ser truncados ou ultrapassar os limites previstos;
+  \item as alocações com \texttt{malloc}, \texttt{calloc} e \texttt{realloc} não são verificadas de forma consistente; o ideal é verificar falhas antes de utilizar os ponteiros;
+  \item a detecção de linha repetida percorre as linhas distintas já armazenadas para aquela palavra. Esse custo adicional depende da quantidade de linhas em que a palavra aparece e não é contabilizado pelo contador de comparações entre palavras;
+  \item o programa não libera explicitamente todas as estruturas e cópias de strings antes de terminar;
+  \item no caminho de execução da ABB, o arquivo aberto não é fechado explicitamente após a leitura;
+  \item se o segundo argumento não for exatamente \texttt{lista} ou \texttt{arvore}, o programa termina sem apresentar uma mensagem de uso ou de opção inválida;
+  \item a conversão com \texttt{tolower} não fornece, por si só, normalização Unicode completa;
+  \item a função \texttt{tamanhoArvore} na versão enviada retorna -1 para árvore vazia, pois calcula \texttt{alturaAux(raiz)-1}. Se a convenção adotada for altura zero para árvore vazia, o retorno deve ser protegido por uma condição.
+\end{itemize}
+
+\section{Compilação e execução}
+
+\subsection{Compilação}
+Conforme o \texttt{README.txt} enviado, estando todos os arquivos no mesmo diretório e com os nomes esperados, a compilação pode ser feita com:
+\begin{lstlisting}[language=bash]
+gcc -O3 -march=native -Wall -Wextra arvore.c hashmap.c teste.c -o teste
+\end{lstlisting}
+As opções têm os seguintes propósitos: \texttt{-O3} habilita otimizações; \texttt{-march=native} permite otimizações para a arquitetura da máquina em que o programa será compilado; \texttt{-Wall -Wextra} habilitam avisos adicionais; e \texttt{-o teste} define o nome do executável.
+
+\subsection{Execução}
+O programa recebe dois argumentos: o arquivo de texto e o tipo de índice. Exemplos:
+\begin{lstlisting}[language=bash]
+./teste texto.txt arvore
+./teste texto.txt lista
+\end{lstlisting}
+No Windows, dependendo do terminal, o executável pode ser chamado como \texttt{teste.exe texto.txt arvore} ou \texttt{.\\teste.exe texto.txt arvore}. Depois da construção do índice, o usuário pode digitar consultas como:
+\begin{lstlisting}
+> busca algoritmo
+> busca estrutura
+> fim
+\end{lstlisting}
+A opção \texttt{lista} seleciona a HashMap e a opção \texttt{arvore} seleciona a ABB.
+
+\subsection{Observações para a entrega}
+O arquivo \texttt{README.txt} enviado contém a linha de compilação acima e exemplos de execução. Para evitar conflito de cabeçalhos, deve haver somente um \texttt{ep.h} atualizado no diretório. O cabeçalho precisa declarar as mesmas estruturas e assinaturas de funções utilizadas pelos três arquivos C. Na cópia de arquivos recebida para esta análise, existia também um \texttt{ep.h} antigo no diretório de trabalho, enquanto o cabeçalho mais recente estava nomeado com sufixo de upload; ao compilar, o compilador prioriza o arquivo literalmente chamado \texttt{ep.h} incluído por \texttt{\#include "ep.h"}. Portanto, é importante conferir o conteúdo efetivamente entregue.
+
+\section{Metodologia para os experimentos exigidos}
+
+O enunciado solicita variar o tamanho dos arquivos e o tipo de índice, registrar o número de comparações na construção e nas buscas e discutir os resultados. Foi fornecido um conjunto de resultados reais para o script de Shrek. Os gráficos de complexidade das seções anteriores continuam sendo teóricos; os gráficos desta seção apresentam as medições efetivamente registradas.
+
+\subsection{Procedimento recomendado}
+O procedimento experimental consiste em executar cada arquivo com as duas opções de índice, mantendo fixos o valor de \texttt{TAMANHO}, o compilador e as opções de compilação. Para cada execução, devem ser registrados o número de linhas, o total de palavras únicas e as comparações realizadas durante a construção. Em seguida, devem ser realizadas consultas iguais nas duas estruturas, contemplando palavras frequentes, pouco frequentes e inexistentes.
+
+\subsection{Experimento realizado: script de Shrek}
+Até a elaboração desta versão do relatório, foi executado um experimento com o arquivo \texttt{shrek\_script.txt}, utilizando \texttt{TAMANHO=10000}. O programa informou 3.677 linhas e 1.890 palavras únicas para as duas estruturas. A ABB apresentou altura 22. O total de tokens e o tamanho do arquivo em bytes não foram registrados na saída fornecida e, por isso, não são estimados neste relatório.
+
+\begin{table}[H]
+\centering
+\caption{Resultados medidos na construção do índice para \texttt{shrek\_script.txt}.}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Métrica} & \textbf{HashMap (\texttt{lista})} & \textbf{ABB (\texttt{arvore})}\\
+\midrule
+Linhas do arquivo & 3.677 & 3.677\\
+Palavras únicas & 1.890 & 1.890\\
+Altura da árvore & -- & 22\\
+Comparações na construção & 12.626 & 141.149\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A HashMap realizou 12.626 comparações durante a construção, enquanto a ABB realizou 141.149. Neste arquivo e nesta configuração, a ABB realizou aproximadamente 11,18 vezes o número de comparações da HashMap. Esse resultado é compatível com a expectativa de que a tabela de dispersão reduza comparações quando as chaves são distribuídas entre os buckets. Entretanto, trata-se de uma única entrada: não permite concluir que a HashMap sempre será superior, nem que a ABB terá o mesmo comportamento em outros textos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{grafico_resultados_shrek_construcao.png}
+\caption{Comparações efetivamente observadas na construção do índice para o script de Shrek.}
+\label{fig:shrek-construcao}
+\end{figure}
+
+\subsection{Resultados das buscas}
+O arquivo de resultados registra consultas por \texttt{donkey}, \texttt{ola}, \texttt{SWAMP} e \texttt{Smashmouth}. A consulta por \texttt{donkey} foi realizada nas duas estruturas e, portanto, permite comparação direta. A HashMap realizou uma comparação e a ABB realizou nove. Ambas encontraram 320 ocorrências da palavra e recuperaram as linhas correspondentes. A saída lista linhas distintas, enquanto a frequência total contabiliza também as repetições dentro de uma mesma linha.
+
+\begin{table}[H]
+\centering
+\caption{Comparação direta da busca por \texttt{donkey}.}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Métrica} & \textbf{HashMap} & \textbf{ABB}\\
+\midrule
+Ocorrências totais & 320 & 320\\
+Comparações na busca & 1 & 9\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{grafico_resultados_shrek_busca.png}
+\caption{Comparações efetivamente observadas na busca por \texttt{donkey}.}
+\label{fig:shrek-busca}
+\end{figure}
+
+Na HashMap, também foram registradas buscas por \texttt{ola}, que não foi encontrada, e \texttt{SWAMP}, que foi encontrada com 18 ocorrências; ambas exigiram uma comparação. Na ABB, foi registrada uma busca por \texttt{Smashmouth}, encontrada com duas ocorrências e seis comparações. Como essas três consultas não foram executadas nas duas estruturas, seus números não são usados para uma comparação direta.
+
+\subsection{Interpretação e limitações dos resultados}
+No único arquivo testado, a HashMap realizou menos comparações tanto na construção quanto na busca comparável por \texttt{donkey}. A ABB construída a partir da sequência de palavras do roteiro apresentou altura 22, o que mostra que, para essa entrada, a árvore não se tornou uma cadeia linear. Ainda assim, a altura observada depende da ordem dos tokens no arquivo e não representa uma garantia para outras entradas.
+
+Os resultados não substituem uma avaliação com arquivos de tamanhos e características diferentes. Para ampliar o experimento, seria necessário executar também o capítulo de \textit{Quincas Borba} e o poema \textit{Invictus}, com as duas estruturas e consultas idênticas. Assim seria possível observar como o tamanho e a distribuição das palavras afetam as comparações.
+
+O contador implementado mede comparações entre strings realizadas por \texttt{strcmp}; ele não mede o custo de calcular o hash, percorrer os caracteres durante a normalização, verificar números de linha, alocar memória ou copiar linhas. Portanto, os valores apresentados são uma métrica específica de comparações entre palavras, e não uma medida de tempo total de execução.
+
+\section{Conclusão}
+Foram descritas duas estratégias para indexação de palavras. A HashMap com encadeamento separado busca reduzir o número médio de comparações por meio da dispersão das chaves, mas sua eficiência depende da distribuição dos hashes e do fator de carga. A ABB organiza as palavras segundo a ordem lexicográfica e permite buscas por um caminho da árvore, mas, por não possuir balanceamento automático, pode variar entre comportamento logarítmico e linear.
+
+As duas implementações compartilham a representação de frequência total e de linhas distintas, permitindo contabilizar repetições sem imprimir várias vezes a mesma linha. A análise teórica indica vantagens distintas: a HashMap tende a ser competitiva quando os buckets permanecem pouco carregados; a ABB oferece uma estrutura ordenada, mas é sensível à ordem de inserção. A conclusão experimental definitiva depende da execução dos testes com arquivos de tamanhos variados e do preenchimento da tabela de comparações solicitada pelo enunciado.
+
+\section{Referências}
+\begin{enumerate}[label={[\arabic*]}]
+  \item UNIVERSIDADE DE SÃO PAULO. Escola de Artes, Ciências e Humanidades. \textit{ACH2023 -- Algoritmos e Estruturas de Dados I: Exercício Programa -- Indexador e Buscador de Palavras}. 2º semestre de 2026. Documento fornecido na disciplina.
+  \item RESENDE, Matheus. \textit{Implementações do indexador: arvore.c, hashmap.c, ep.h e teste.c}. Código-fonte fornecido para análise, versão enviada em dezembro de 2026.
+  \item RESENDE, Matheus. \textit{README.txt: instruções de compilação, execução e resultados do teste com shrek\_script.txt}. Arquivo fornecido para análise, dezembro de 2026.
+  \item FERREIRA DA SILVA, Igor Fernando Casita; RESENDE, Matheus; NOGUEIRA, Ezequiel Melo; COSTA, Guilherme. \textit{Problema do Caixeiro Viajante: Implementação dos Algoritmos de Prim e Double Tree}. Relatório utilizado como referência de organização visual e estrutura textual. 2026.
+\end{enumerate}
+
+\end{document}
