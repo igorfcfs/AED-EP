@@ -20,7 +20,7 @@ int main(int argc, char ** argv){
         char** linhas=malloc(sizeof(char*)*TAMANHO);
         if(!strcmp("lista",argv[2])){
         int numComp=0;
-        HASHMAP* hashmap=createHashmap(TAMANHO);
+        HASHMAP* hashmap=createHashmap(TAMANHO_HASH);
 		while(in && fgets(linha, TAMANHO, in)){
                 linha[strcspn(linha,"\n")]='\0';
                 linhas[contador_linha]=malloc(sizeof(char)*(strlen(linha)+1));

@@ -2,6 +2,7 @@
 #include <stdio.h>
 #define TAMANHO 10000
 #define DELIM " \t\r\n!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~"
+#define TAMANHO_HASH 10000
 //Hashmap
 typedef struct Node{
     char* palavra;

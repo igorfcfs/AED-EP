@@ -20,7 +20,7 @@ int addWord(HASHMAP* hashmap, char* palavra, int linha, int* numComp){
     char* temp=malloc(sizeof(char)*(strlen(palavra)+1));
     strcpy(temp, palavra);
     for(int i=0;temp[i]!='\0';i++)temp[i]=tolower(palavra[i]);
-    size_t hashKey=hash_djb2(temp)%TAMANHO;
+    size_t hashKey=hash_djb2(temp)%TAMANHO_HASH;
     Node* p=hashmap->nodeArr[hashKey];
     while(p){
         (*numComp)++;
@@ -56,7 +56,7 @@ Node* getWordAux(HASHMAP* hashmap, char* palavra, int* numComp){
         strcpy(temp, palavra);
         for(int i=0;temp[i]!='\0';i++)temp[i]=tolower(palavra[i]);
 
-        size_t hashKey=hash_djb2(temp)%TAMANHO;
+        size_t hashKey=hash_djb2(temp)%TAMANHO_HASH;
         if(!hashmap->nodeArr[hashKey]){
             free(temp);
             return NULL;
@@ -75,17 +75,17 @@ Node* getWordAux(HASHMAP* hashmap, char* palavra, int* numComp){
 
 }
 void getWord(HASHMAP* hashmap, char* palavra, char** linhas){
-    int numComp=0;
-    Node* achou=getWordAux(hashmap, palavra, &numComp);
+    int numCompa=0;
+    Node* achou=getWordAux(hashmap, palavra, &numCompa);
     if(!achou){
         printf("Palavra '%s' nao encontrada.\n", palavra);
-        printf("Numero de comparacoes: %d\n", numComp);
+        printf("Numero de comparacoes: %d\n", numCompa);
         return;
     }
 
     printf("Existem %zu ocorrencias da palavra '%s' na(s) seguinte(s) linha(s):\n", achou->qtdVezesApareceu, palavra);
     for(int i=0;i<achou->linhasIndice;i++)printf("%0*d: %s\n",5, achou->linha[i], linhas[achou->linha[i]-1]);
-    printf("Numero de comparacoes: %d\n", numComp);
+    printf("Numero de comparacoes: %d\n", numCompa);
 
 }
 
